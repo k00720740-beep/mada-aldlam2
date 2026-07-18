@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حاكم الظلام | غرفة القيادة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --black: #030706;
+    --black-2: #060e0d;
+    --panel: #081613;
+    --aqua: #33fff0;
+    --aqua-dim: #0fb8ab;
+    --aqua-deep: #003b3e;
+    --text: #d8fffb;
+    --text-dim: #6fa8a3;
+    --danger: #ff3b4e;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{
+    background: var(--black);
+    color: var(--text);
+    font-family: 'Cairo', sans-serif;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(51,255,240,0.08), transparent 60%),
+      repeating-linear-gradient(180deg, rgba(51,255,240,0.015) 0px, rgba(51,255,240,0.015) 1px, transparent 1px, transparent 3px);
+    pointer-events:none;
+    z-index:0;
+  }
+  .wrap{position:relative; z-index:1; max-width:980px; margin:0 auto; padding:28px 18px 80px;}
+
+  /* HEADER */
+  header{ text-align:center; padding:30px 0 10px; position:relative;}
+  .eyebrow{
+    font-family:'Share Tech Mono', monospace;
+    letter-spacing:4px; font-size:12px; color:var(--aqua-dim);
+    text-transform:uppercase;
+  }
+  h1{
+    font-size:clamp(38px, 8vw, 72px);
+    font-weight:900;
+    color:var(--aqua);
+    text-shadow: 0 0 18px rgba(51,255,240,0.55), 0 0 40px rgba(51,255,240,0.25);
+    letter-spacing:2px;
+    margin:6px 0 4px;
+    animation: flicker 6s infinite;
+  }
+  @keyframes flicker{
+    0%,92%,100%{opacity:1;}
+    93%{opacity:0.7;}
+    94%{opacity:1;}
+    95%{opacity:0.6;}
+    96%{opacity:1;}
+  }
+  .sub{ color:var(--text-dim); font-size:14px;}
+  .status-bar{
+    display:flex; justify-content:center; gap:18px; margin-top:18px; flex-wrap:wrap;
+    font-family:'Share Tech Mono', monospace; font-size:12px; color:var(--aqua-dim);
+  }
+  .status-bar span{ display:flex; align-items:center; gap:6px;}
+  .dot{width:7px;height:7px;border-radius:50%; background:var(--aqua); box-shadow:0 0 8px var(--aqua); animation:pulse 1.6s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;} 50%{opacity:0.25;}}
+
+  /* CORE / RADAR SIGNATURE */
+  .core{
+    position:relative; width:220px; height:220px; margin:34px auto 10px;
+  }
+  .ring{
+    position:absolute; inset:0; border-radius:50%;
+    border:1px solid rgba(51,255,240,0.25);
+  }
+  .ring.r2{inset:22px; border-color:rgba(51,255,240,0.18);}
+  .ring.r3{inset:44px; border-color:rgba(51,255,240,0.35);}
+  .sweep{
+    position:absolute; inset:0; border-radius:50%; overflow:hidden;
+  }
+  .sweep::before{
+    content:""; position:absolute; inset:0;
+    background: conic-gradient(from 0deg, rgba(51,255,240,0.6), transparent 30%);
+    animation: spin 3.2s linear infinite;
+  }
+  @keyframes spin{ to { transform: rotate(360deg);} }
+  .core-center{
+    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    width:14px; height:14px; border-radius:50%;
+    background:var(--aqua); box-shadow:0 0 20px 6px rgba(51,255,240,0.7);
+  }
+
+  /* GEAR ROOM LINK */
+  .gear-link{
+    display:inline-flex; align-items:center; gap:10px;
+    margin-top:22px; padding:12px 24px;
+    background:linear-gradient(180deg, rgba(51,255,240,0.12), rgba(51,255,240,0.02));
+    border:1px solid var(--aqua); border-radius:30px;
+    color:var(--aqua); text-decoration:none; font-family:'Share Tech Mono', monospace;
+    font-size:14px; letter-spacing:2px; text-transform:uppercase;
+    box-shadow:0 0 22px rgba(51,255,240,0.2), inset 0 0 14px rgba(51,255,240,0.08);
+    transition:.2s;
+  }
+  .gear-link:hover{
+    background:rgba(51,255,240,0.18); box-shadow:0 0 32px rgba(51,255,240,0.45);
+    transform:translateY(-2px);
+  }
+  .gear-icon{ font-size:18px; filter:drop-shadow(0 0 6px var(--aqua)); }
+  .gear-arrow{ opacity:.6; }
+
+  /* SCREEN-WIDE ALERT EFFECTS */
+  body.shake{ animation: screenShake .5s; }
+  @keyframes screenShake{
+    0%,100%{ transform:translate(0,0); }
+    20%{ transform:translate(-6px,3px); }
+    40%{ transform:translate(5px,-4px); }
+    60%{ transform:translate(-4px,-2px); }
+    80%{ transform:translate(6px,2px); }
+  }
+  .alert-flash{
+    position:fixed; inset:0; z-index:50; pointer-events:none;
+    background: rgba(255,59,78,0.18);
+    opacity:0;
+  }
+  .alert-flash.on{ animation: flashRed 1.4s ease-out; }
+  @keyframes flashRed{
+    0%{ opacity:0; } 8%{ opacity:1; } 18%{ opacity:.2; } 26%{ opacity:.85; } 40%{ opacity:.1; } 100%{ opacity:0; }
+  }
+  .siren-border{
+    position:fixed; inset:0; z-index:49; pointer-events:none;
+    box-shadow: inset 0 0 0 0 rgba(255,59,78,0);
+    opacity:0;
+  }
+  .siren-border.on{ animation: sirenBorder 1.4s ease-in-out; }
+  @keyframes sirenBorder{
+    0%,100%{ box-shadow: inset 0 0 60px 10px rgba(255,59,78,0); opacity:0; }
+    50%{ box-shadow: inset 0 0 120px 30px rgba(255,59,78,0.55); opacity:1; }
+  }
+
+  /* NAV BUTTON TO SECOND SITE */
+  .portal{
+    background:var(--panel); border:1px solid var(--aqua-deep); border-radius:10px;
+    padding:18px; margin:26px 0; text-align:center;
+  }
+  .portal p{ color:var(--text-dim); font-size:13px; margin-bottom:10px;}
+  .portal-row{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center;}
+  input[type=text]{
+    flex:1; min-width:220px; background:var(--black-2); border:1px solid var(--aqua-deep);
+    color:var(--aqua); padding:10px 14px; border-radius:8px; font-family:'Share Tech Mono', monospace;
+    font-size:13px;
+  }
+  input[type=text]:focus{ outline:none; border-color:var(--aqua);}
+
+  /* SECTION SHELL */
+  section.panel{
+    background:linear-gradient(180deg, var(--panel), var(--black-2));
+    border:1px solid var(--aqua-deep);
+    border-radius:14px;
+    padding:22px 20px;
+    margin:22px 0;
+    position:relative;
+  }
+  section.panel h2{
+    font-size:15px; color:var(--aqua); letter-spacing:2px;
+    font-family:'Share Tech Mono', monospace; text-transform:uppercase;
+    margin-bottom:14px; display:flex; align-items:center; gap:10px;
+  }
+  section.panel h2::before{ content:"//"; color:var(--aqua-dim);}
+
+  /* COMMAND BUTTONS GRID */
+  .cmd-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); gap:14px;}
+  .cmd-btn{
+    background:var(--black-2);
+    border:1px solid var(--aqua-dim);
+    color:var(--aqua);
+    padding:20px 12px;
+    border-radius:10px;
+    font-family:'Share Tech Mono', monospace;
+    font-size:14px; letter-spacing:1px;
+    cursor:pointer;
+    transition:.15s;
+    position:relative; overflow:hidden;
+  }
+  .cmd-btn small{ display:block; color:var(--text-dim); font-family:'Cairo'; font-size:11px; margin-top:6px;}
+  .cmd-btn:hover{ background:rgba(51,255,240,0.08); box-shadow:0 0 18px rgba(51,255,240,0.25); transform:translateY(-2px);}
+  .cmd-btn.danger{ border-color: var(--danger); color:var(--danger);}
+  .cmd-btn.danger:hover{ background:rgba(255,59,78,0.08); box-shadow:0 0 18px rgba(255,59,78,0.3);}
+
+  .console-log{
+    margin-top:16px; background:var(--black); border:1px solid var(--aqua-deep);
+    border-radius:8px; padding:12px 14px; height:150px; overflow-y:auto;
+    font-family:'Share Tech Mono', monospace; font-size:12.5px; color:var(--aqua-dim);
+  }
+  .console-log div{ margin-bottom:4px; opacity:0; animation: appear .3s forwards;}
+  @keyframes appear{ to{opacity:1;} }
+  .console-log .ok{ color:var(--aqua);}
+  .console-log .warn{ color:var(--danger);}
+
+  /* QUIZ */
+  .quiz-q{ margin-bottom:16px; }
+  .quiz-q p{ font-size:14px; margin-bottom:8px;}
+  .quiz-opts{ display:flex; flex-wrap:wrap; gap:8px;}
+  .opt{
+    background:var(--black-2); border:1px solid var(--aqua-deep); color:var(--text);
+    padding:8px 14px; border-radius:20px; font-size:13px; cursor:pointer; transition:.15s;
+  }
+  .opt:hover{ border-color:var(--aqua); color:var(--aqua);}
+  .opt.picked{ background:var(--aqua-deep); border-color:var(--aqua); color:var(--aqua);}
+  .quiz-result{ margin-top:10px; font-family:'Share Tech Mono', monospace; color:var(--aqua); font-size:13px; min-height:18px;}
+
+  /* CODES */
+  .code-display{
+    font-family:'Share Tech Mono', monospace; font-size:22px; letter-spacing:4px;
+    color:var(--aqua); background:var(--black); border:1px dashed var(--aqua-deep);
+    padding:16px; border-radius:8px; text-align:center; margin-bottom:12px;
+  }
+  .btn-basic{
+    background:var(--aqua-deep); color:var(--aqua); border:1px solid var(--aqua);
+    padding:10px 18px; border-radius:8px; cursor:pointer; font-family:'Share Tech Mono', monospace;
+    font-size:13px;
+  }
+  .btn-basic:hover{ background:var(--aqua); color:var(--black);}
+
+  /* MEMBERS */
+  .member-form{ display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;}
+  .member-form input{ flex:1; min-width:160px;}
+  .member-lists{ display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  @media(max-width:560px){ .member-lists{ grid-template-columns:1fr; } }
+  .list-title{ font-size:12px; color:var(--text-dim); margin-bottom:8px; font-family:'Share Tech Mono', monospace;}
+  ul.mlist{ list-style:none; min-height:40px;}
+  ul.mlist li{
+    background:var(--black); border:1px solid var(--aqua-deep); border-radius:6px;
+    padding:8px 10px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center;
+    font-size:13px;
+  }
+  ul.mlist li button{
+    background:none; border:none; color:var(--text-dim); cursor:pointer; font-size:12px;
+  }
+  ul.mlist li button:hover{ color:var(--aqua);}
+  ul.mlist.left li{ color:var(--text-dim);}
+
+  footer{ text-align:center; margin-top:40px; font-size:11px; color:var(--text-dim); font-family:'Share Tech Mono', monospace;}
+  footer b{ color:var(--aqua-dim);}
+</style>
+</head>
+<body>
+<div class="alert-flash" id="alertFlash"></div>
+<div class="siren-border" id="sirenBorder"></div>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">نظام القيادة المركزي — وصول مقيّد</div>
+    <h1>حاكم الظلام</h1>
+    <div class="sub">غرفة التحكم الرسمية — القيادة العليا</div>
+    <div class="status-bar">
+      <span><span class="dot"></span> النظام: متصل</span>
+      <span><span class="dot" style="animation-delay:.4s"></span> الحراسة: نشطة</span>
+      <span><span class="dot" style="animation-delay:.8s"></span> الرادار: يعمل</span>
+    </div>
+    <div class="core">
+      <div class="ring"></div>
+      <div class="ring r2"></div>
+      <div class="ring r3"></div>
+      <div class="sweep"></div>
+      <div class="core-center"></div>
+    </div>
+
+    <a href="gear.html" class="gear-link" id="gearLink">
+      <span class="gear-icon">🛡️</span>
+      <span>غرفة العتاد</span>
+      <span class="gear-arrow">◀</span>
+    </a>
+  </header>
+
+  <!-- PORTAL TO SECOND SITE -->
+  <div class="portal">
+    <p>بوابة الانتقال — اكتب رابط الموقع الثاني ثم اضغط دخول</p>
+    <div class="portal-row">
+      <input type="text" id="portalUrl" placeholder="https://example.com">
+      <button class="cmd-btn" style="flex:0 0 auto;" onclick="goPortal()">🌀 دخول البوابة</button>
+    </div>
+  </div>
+
+  <!-- COMMAND CONSOLE -->
+  <section class="panel">
+    <h2>غرفة القيادة</h2>
+    <div class="cmd-grid">
+      <button class="cmd-btn danger" onclick="launch('نووي','☢️')">☢️ إطلاق نووي<small>تفعيل الرمز الأحمر</small></button>
+      <button class="cmd-btn danger" onclick="launch('صاروخي','🚀')">🚀 إطلاق صاروخي<small>استهداف الإحداثيات</small></button>
+      <button class="cmd-btn" onclick="launch('رادار','📡')">📡 تفعيل الرادار<small>مسح المنطقة</small></button>
+      <button class="cmd-btn danger" onclick="launch('تفجير','💥')">💥 تفجير الموقع<small>هدم فوري</small></button>
+    </div>
+    <div class="console-log" id="log"></div>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="panel">
+    <h2>اختبار الولاء</h2>
+    <div id="quizBox"></div>
+    <div class="quiz-result" id="quizResult"></div>
+  </section>
+
+  <!-- CODES -->
+  <section class="panel">
+    <h2>مولد الشفرات السرية</h2>
+    <div class="code-display" id="codeBox">— — — — — —</div>
+    <button class="btn-basic" onclick="genCode()">🔑 توليد شفرة جديدة</button>
+  </section>
+
+  <!-- MEMBERS -->
+  <section class="panel">
+    <h2>سجل الأعضاء</h2>
+    <div class="member-form">
+      <input type="text" id="memberName" placeholder="اسم العضو">
+      <button class="btn-basic" onclick="addMember()">➕ إضافة كمتواجد</button>
+    </div>
+    <div class="member-lists">
+      <div>
+        <div class="list-title">المتواجدون الآن</div>
+        <ul class="mlist" id="presentList"></ul>
+      </div>
+      <div>
+        <div class="list-title">غادروا</div>
+        <ul class="mlist left" id="leftList"></ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>نظام <b>حاكم الظلام</b> — غرفة القيادة المركزية · جميع الحقوق محفوظة للمملكة</footer>
+</div>
+
+<script>
+// ---------- PORTAL ----------
+function goPortal(){
+  const url = document.getElementById('portalUrl').value.trim();
+  if(!url){ alert('اكتب رابط الموقع أولاً'); return; }
+  const full = url.startsWith('http') ? url : 'https://' + url;
+  window.open(full, '_blank');
+}
+
+// ---------- SOUND ENGINE (fully synthesized, no external audio files) ----------
+let actx = null;
+function audioCtx(){
+  if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+  if(actx.state === 'suspended') actx.resume();
+  return actx;
+}
+function tone(freq, start, dur, type, gainVal, ctx){
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type || 'sine';
+  osc.frequency.setValueAtTime(freq, ctx.currentTime + start);
+  gain.gain.setValueAtTime(0, ctx.currentTime + start);
+  gain.gain.linearRampToValueAtTime(gainVal || 0.2, ctx.currentTime + start + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + start + dur);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(ctx.currentTime + start);
+  osc.stop(ctx.currentTime + start + dur + 0.05);
+  return osc;
+}
+function noiseBurst(start, dur, ctx, gainVal){
+  const bufferSize = ctx.sampleRate * dur;
+  const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for(let i=0;i<bufferSize;i++){
+    data[i] = (Math.random()*2 - 1) * (1 - i/bufferSize);
+  }
+  const src = ctx.createBufferSource();
+  src.buffer = buffer;
+  const filt = ctx.createBiquadFilter();
+  filt.type = 'lowpass';
+  filt.frequency.setValueAtTime(900, ctx.currentTime + start);
+  filt.frequency.exponentialRampToValueAtTime(80, ctx.currentTime + start + dur);
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(gainVal || 0.5, ctx.currentTime + start);
+  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + start + dur);
+  src.connect(filt).connect(gain).connect(ctx.destination);
+  src.start(ctx.currentTime + start);
+}
+function playRadarSound(){
+  const ctx = audioCtx();
+  for(let i=0;i<4;i++){
+    tone(1400 - i*40, i*0.35, 0.12, 'sine', 0.15, ctx);
+    tone(2200, i*0.35 + 0.05, 0.05, 'sine', 0.06, ctx);
+  }
+}
+function playMissileSound(){
+  const ctx = audioCtx();
+  // rising whoosh
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(90, ctx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(700, ctx.currentTime + 1.1);
+  gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.22, ctx.currentTime + 0.5);
+  gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.3);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(); osc.stop(ctx.currentTime + 1.35);
+  setTimeout(()=> playExplosionSound(), 1350);
+}
+function playExplosionSound(){
+  const ctx = audioCtx();
+  noiseBurst(0, 1.1, ctx, 0.6);
+  tone(60, 0, 0.9, 'sine', 0.5, ctx);
+  tone(40, 0.05, 1.0, 'triangle', 0.4, ctx);
+  triggerShake();
+  triggerFlash();
+}
+function playNuclearSound(){
+  const ctx = audioCtx();
+  // siren wail: oscillator frequency LFO
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'sawtooth';
+  gain.gain.setValueAtTime(0.18, ctx.currentTime);
+  osc.connect(gain).connect(ctx.destination);
+  const dur = 3.2;
+  const steps = 26;
+  for(let i=0;i<=steps;i++){
+    const t = ctx.currentTime + (i/steps)*dur;
+    const f = 480 + Math.sin(i*0.9) * 260;
+    osc.frequency.setValueAtTime(f, t);
+  }
+  osc.start();
+  gain.gain.setValueAtTime(0.18, ctx.currentTime + dur - 0.2);
+  gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+  osc.stop(ctx.currentTime + dur + 0.05);
+  setTimeout(()=> playExplosionSound(), dur*1000 - 300);
+}
+function triggerShake(){
+  document.body.classList.remove('shake'); void document.body.offsetWidth;
+  document.body.classList.add('shake');
+  setTimeout(()=> document.body.classList.remove('shake'), 520);
+}
+function triggerFlash(){
+  const f = document.getElementById('alertFlash');
+  const s = document.getElementById('sirenBorder');
+  f.classList.remove('on'); s.classList.remove('on');
+  void f.offsetWidth;
+  f.classList.add('on'); s.classList.add('on');
+  setTimeout(()=>{ f.classList.remove('on'); s.classList.remove('on'); }, 1450);
+}
+
+// ---------- CONSOLE / LAUNCH SEQUENCES ----------
+const log = document.getElementById('log');
+function addLog(text, cls){
+  const d = document.createElement('div');
+  d.textContent = text;
+  if(cls) d.className = cls;
+  log.appendChild(d);
+  log.scrollTop = log.scrollHeight;
+}
+function launch(name, icon){
+  addLog(`> بدء تسلسل [${name}] ${icon} ...`);
+  addLog(`> التحقق من رمز التفويض... تم`);
+
+  if(name === 'رادار'){ playRadarSound(); }
+  if(name === 'صاروخي'){ playMissileSound(); }
+  if(name === 'تفجير'){ setTimeout(()=> playExplosionSound(), 900); }
+  if(name === 'نووي'){ setTimeout(()=> playNuclearSound(), 900); }
+
+  setTimeout(()=> addLog(`> شحن الأنظمة... 100%`), 500);
+  setTimeout(()=> addLog(`> تنفيذ ${name}...`, 'warn'), 1100);
+  const finishDelay = name === 'نووي' ? 4300 : (name === 'صاروخي' ? 2700 : 1800);
+  setTimeout(()=> addLog(`✔ اكتملت العملية [${name}] بنجاح`, 'ok'), finishDelay);
+}
+
+// ---------- QUIZ ----------
+const questions = [
+  {q:"ما هو أول قرار تتخذه عند توليك الحكم؟", opts:["بناء تحالفات","تعزيز الدفاعات","توسيع الأراضي"]},
+  {q:"كيف تتعامل مع المتمردين؟", opts:["التفاوض","العزل","المواجهة المباشرة"]},
+  {q:"ما هي أولوية مملكتك؟", opts:["القوة العسكرية","الاقتصاد","التجسس والمعلومات"]}
+];
+const quizBox = document.getElementById('quizBox');
+const answers = {};
+questions.forEach((item, i)=>{
+  const div = document.createElement('div');
+  div.className = 'quiz-q';
+  const p = document.createElement('p');
+  p.textContent = `${i+1}. ${item.q}`;
+  div.appendChild(p);
+  const optsWrap = document.createElement('div');
+  optsWrap.className = 'quiz-opts';
+  item.opts.forEach(opt=>{
+    const b = document.createElement('div');
+    b.className = 'opt';
+    b.textContent = opt;
+    b.onclick = ()=>{
+      [...optsWrap.children].forEach(c=>c.classList.remove('picked'));
+      b.classList.add('picked');
+      answers[i] = opt;
+      checkQuiz();
+    };
+    optsWrap.appendChild(b);
+  });
+  div.appendChild(optsWrap);
+  quizBox.appendChild(div);
+});
+function checkQuiz(){
+  const result = document.getElementById('quizResult');
+  const count = Object.keys(answers).length;
+  if(count === questions.length){
+    const titles = ["الحاكم الدبلوماسي 🕊️","الحاكم الحديدي ⚔️","حاكم الظلال 🕵️"];
+    result.textContent = "نتيجتك: " + titles[Math.floor(Math.random()*titles.length)];
+  } else {
+    result.textContent = `أجبت على ${count} من ${questions.length} أسئلة`;
+  }
+}
+
+// ---------- CODE GENERATOR ----------
+function genCode(){
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789";
+  let out = "";
+  for(let i=0;i<3;i++){
+    for(let j=0;j<3;j++){ out += chars[Math.floor(Math.random()*chars.length)]; }
+    if(i<2) out += "-";
+  }
+  document.getElementById('codeBox').textContent = out;
+}
+
+// ---------- MEMBERS ----------
+const presentList = document.getElementById('presentList');
+const leftList = document.getElementById('leftList');
+
+function addMember(){
+  const input = document.getElementById('memberName');
+  const name = input.value.trim();
+  if(!name) return;
+  const li = document.createElement('li');
+  const span = document.createElement('span');
+  span.textContent = name;
+  const btn = document.createElement('button');
+  btn.textContent = '↩️ غادر';
+  btn.onclick = ()=> moveToLeft(li, name);
+  li.appendChild(span);
+  li.appendChild(btn);
+  presentList.appendChild(li);
+  input.value = '';
+}
+
+function moveToLeft(li, name){
+  li.remove();
+  const newLi = document.createElement('li');
+  const span = document.createElement('span');
+  span.textContent = name;
+  const btn = document.createElement('button');
+  btn.textContent = '↪️ عاد';
+  btn.onclick = ()=>{ newLi.remove(); returnMember(name); };
+  newLi.appendChild(span);
+  newLi.appendChild(btn);
+  leftList.appendChild(newLi);
+}
+
+function returnMember(name){
+  const li = document.createElement('li');
+  const span = document.createElement('span');
+  span.textContent = name;
+  const btn = document.createElement('button');
+  btn.textContent = '↩️ غادر';
+  btn.onclick = ()=> moveToLeft(li, name);
+  li.appendChild(span);
+  li.appendChild(btn);
+  presentList.appendChild(li);
+}
+</script>
+</body>
+</html>
